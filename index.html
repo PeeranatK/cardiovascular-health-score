@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LE8 CVH – TH/EN Switch</title>
+<style>
+  :root{
+    --bg:#f7fafc; --card:#ffffff; --ink:#0f172a; --muted:#475569;
+    --brand:#2563eb; --brand-2:#0ea5e9; --border:#e2e8f0;
+    --ok:#16a34a; --mid:#f59e0b; --low:#dc2626;
+  }
+  html,body{background:var(--bg);color:var(--ink);margin:0;padding:0;
+    font-family:system-ui,-apple-system,Segoe UI,Roboto,Inter,TH Sarabun New,Prompt,sans-serif;line-height:1.5}
+  .wrap{max-width:980px;margin:0 auto;padding:16px}
+  header{display:flex;justify-content:space-between;align-items:start;gap:12px;padding:12px 0 8px 0}
+  .brand{display:flex;gap:12px;align-items:center}
+  .logo{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--brand),var(--brand-2));
+    display:grid;place-items:center;color:white;font-weight:700}
+  h1{font-size:1.35rem;margin:0}
+  .sub{color:var(--muted);font-size:0.95rem}
+  .lang{display:flex;gap:8px;align-items:center}
+  .lang button{padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:#fff;font-weight:700;cursor:pointer}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin:12px 0;box-shadow:0 1px 0 rgba(15,23,42,.03)}
+  .grid{display:grid;grid-template-columns:1fr;gap:12px}
+  @media(min-width:720px){ .grid{grid-template-columns:1fr 1fr} }
+  label{display:block;font-weight:600;margin-bottom:6px}
+  input[type="number"], select{width:100%;padding:12px;border:1px solid var(--border);border-radius:10px;font-size:1.05rem;background:#fff;box-sizing:border-box}
+  .hint{color:var(--muted);font-size:0.95rem;margin-top:6px}
+  .metric-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+  .metric-title{font-weight:700}
+  .score-chip{font-weight:700;padding:6px 10px;border-radius:999px;border:1px solid var(--border);background:#f8fafc;font-size:0.95rem}
+  .bar{height:10px;border-radius:999px;background:#e5e7eb;overflow:hidden}
+  .bar>span{display:block;height:100%;background:linear-gradient(90deg,var(--brand),var(--brand-2));width:0%}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .kpi{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
+  .total{display:flex;align-items:center;gap:14px}
+  .total .big{font-size:2rem;font-weight:800}
+  .pill{padding:6px 10px;border-radius:999px;border:1px solid var(--border);font-weight:700}
+  .ok{color:#065f46;background:#ecfdf5;border-color:#a7f3d0}
+  .mid{color:#92400e;background:#fffbeb;border-color:#fde68a}
+  .low{color:#991b1b;background:#fef2f2;border-color:#fecaca}
+  .btn{display:inline-block;padding:12px 14px;border-radius:10px;border:1px solid var(--border);background:#111827;color:#fff;text-decoration:none;font-weight:700}
+  .btn.secondary{background:#fff;color:#111827}
+  .btnrow{display:flex;gap:10px;flex-wrap:wrap}
+  .note{background:#eef2ff;border:1px solid #c7d2fe;padding:12px;border-radius:10px}
+  .sep{height:1px;background:var(--border);margin:12px 0}
+  .advice{border-left:4px solid var(--border);padding:10px 12px;background:#f8fafc;border-radius:8px;margin-top:10px}
+  .advice h4{margin:0 0 6px 0;font-size:1rem}
+  .advice ul{margin:6px 0 0 18px}
+  .advice li{margin:4px 0}
+  .inline-badge{display:inline-block;margin-left:8px;padding:2px 8px;border:1px solid var(--border);border-radius:999px;background:#fff;font-weight:700}
+  .footer{color:var(--muted);font-size:0.9rem;margin-top:12px}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo">LE8</div>
+        <div>
+          <h1 id="title">แบบประเมินคะแนนสุขภาพหัวใจและหลอดเลือด (CVH) ตาม Life’s Essential 8™</h1>
+          <div id="subtitle" class="sub">ฉบับสองภาษา • คะแนนแต่ละด้าน 0–100, คะแนนรวม = เฉลี่ยทั้ง 8 ด้าน</div>
+        </div>
+      </div>
+      <div class="lang">
+        <button id="langBtn" aria-label="Switch language">EN</button>
+      </div>
+    </header>
+
+    <div class="card">
+      <div class="grid">
+        <div>
+          <label id="ageLabel">ช่วงอายุ</label>
+          <select id="ageGroup">
+            <option value="adult" selected>ผู้ใหญ่ (≥18 ปี)</option>
+            <option value="teen">เด็กโต/วัยรุ่น (14–17 ปี)</option>
+            <option value="child">เด็ก (2–13 ปี)</option>
+          </select>
+          <div id="ageHint" class="hint">ช่วงอายุมีผลต่อเกณฑ์ “การนอนหลับ”</div>
+        </div>
+        <div>
+          <label id="sexLabel">เพศสภาพ (ไม่บังคับ)</label>
+          <select id="sex">
+            <option value="" selected>— ไม่ระบุ —</option>
+            <option value="female">หญิง</option>
+            <option value="male">ชาย</option>
+            <option value="other">อื่นๆ</option>
+          </select>
+        </div>
+      </div>
+      <div class="sep"></div>
+      <div id="introNote" class="note">กรอกข้อมูลทั้ง 8 หัวข้อ ระบบจะแสดงคะแนนและคำแนะนำแบบ “ปรับตามผล” ให้อัตโนมัติ</div>
+    </div>
+
+    <div id="metrics"></div>
+
+    <div class="card" id="summary">
+      <div class="metric-head">
+        <div id="overallTitle" class="metric-title">ผลรวมคะแนน CVH</div>
+      </div>
+      <div class="total">
+        <div class="big" id="totalScore">—</div>
+        <div id="riskBand" class="pill">ยังไม่คำนวณ</div>
+      </div>
+      <div id="interpr" class="hint">เกณฑ์: 80–100 = ดีมาก, 50–79 = ปานกลาง, &lt;50 = เสี่ยงสูง</div>
+      <div id="overallAdvice" class="advice" style="display:none"></div>
+      <div class="btnrow" style="margin-top:10px">
+        <a id="btnCalc" class="btn" href="#" onclick="calculate();window.scrollTo({top:0,behavior:'smooth'});return false;">คำนวณคะแนน</a>
+        <a id="btnReset" class="btn secondary" href="#" onclick="resetForm();return false;">ล้างค่าเริ่มใหม่</a>
+        <a id="btnPrint" class="btn secondary" href="#" onclick="window.print();return false;">พิมพ์/บันทึกเป็น PDF</a>
+      </div>
+      <div id="privacy" class="footer">ข้อมูลประมวลผลบนอุปกรณ์ของท่านเท่านั้น</div>
+    </div>
+
+    <div id="footRef" class="footer">อ้างอิง: American Heart Association (2022) Life’s Essential 8™ • เพื่อการให้ความรู้</div>
+  </div>
+
+<script>
+let lang = 'th'; // 'th' or 'en'
+
+const i18n = {
+  th: {
+    title: "แบบประเมินคะแนนสุขภาพหัวใจและหลอดเลือด (CVH) ตาม Life’s Essential 8™",
+    subtitle: "ฉบับสองภาษา • คะแนนแต่ละด้าน 0–100, คะแนนรวม = เฉลี่ยทั้ง 8 ด้าน",
+    ageLabel: "ช่วงอายุ",
+    ageOptions: ["ผู้ใหญ่ (≥18 ปี)","เด็กโต/วัยรุ่น (14–17 ปี)","เด็ก (2–13 ปี)"],
+    ageHint: "ช่วงอายุมีผลต่อเกณฑ์ “การนอนหลับ”",
+    sexLabel: "เพศสภาพ (ไม่บังคับ)",
+    sexOptions: ["— ไม่ระบุ —","หญิง","ชาย","อื่นๆ"],
+    introNote: "กรอกข้อมูลทั้ง 8 หัวข้อ ระบบจะแสดงคะแนนและคำแนะนำแบบ “ปรับตามผล” ให้อัตโนมัติ",
+    overallTitle: "ผลรวมคะแนน CVH",
+    interpr: "เกณฑ์: 80–100 = ดีมาก, 50–79 = ปานกลาง, <50 = เสี่ยงสูง",
+    notCalc: "ยังไม่คำนวณ",
+    calc: "คำนวณคะแนน",
+    reset: "ล้างค่าเริ่มใหม่",
+    print: "พิมพ์/บันทึกเป็น PDF",
+    privacy: "ข้อมูลประมวลผลบนอุปกรณ์ของท่านเท่านั้น",
+    footer: "อ้างอิง: American Heart Association (2022) Life’s Essential 8™ • เพื่อการให้ความรู้",
+    scoreLabel: "คะแนน",
+    adviceHead: "คำแนะนำเฉพาะด้าน",
+    overallAdviceHead: "คำแนะนำภาพรวม",
+    bands: {excellent:"ดีมาก", fair:"ปานกลาง", poor:"ไม่ดี/เสี่ยงสูง"},
+    overallAdviceText: (avg)=>{
+      if(avg>=80) return "ภาพรวมดีมาก รักษาพฤติกรรมเดิม ติดตาม LE8 ทุก 6–12 เดือน และคงการตรวจคัดกรองตามอายุ/ความเสี่ยง";
+      if(avg>=50) return "ภาพรวมปานกลาง เลือกด้านที่คะแนนต่ำสุด 1–2 ด้าน ทำแผน 12 สัปดาห์ และติดตามทุก 4–8 สัปดาห์";
+      return "ภาพรวมเสี่ยงสูง แนะนำโปรแกรมแบบสหสาขา ปรับพฤติกรรม + การรักษาตามข้อบ่งชี้ และติดตามใกล้ชิด";
+    },
+    startWith: (m)=>`จุดเริ่มต้นที่ดี: โฟกัสที่ด้าน “${m}” ซึ่งได้คะแนนต่ำสุดก่อน`,
+    metrics: {
+      diet: {
+        title:"1) พฤติกรรมการรับประทานอาหาร (Diet)",
+        input:`
+          <label>ลักษณะอาหารโดยรวม</label>
+          <select id="dietLevel">
+            <option value="">— เลือก —</option>
+            <option value="good">สอดคล้องแบบ DASH/Mediterranean อย่างสม่ำเสมอ</option>
+            <option value="mid">มีผักผลไม้/ธัญพืชบ้าง ยังมีอาหารหวาน/แปรรูปพอควร</option>
+            <option value="poor">ผักผลไม้น้อย อาหารหวาน/มัน/แปรรูปบ่อย</option>
+          </select>
+          <div class="hint">สามารถใช้ MEPA หรือ Thai Healthy Eating Index แทนได้</div>`,
+        advice:(s)=> s==null?[]: s>=80?[
+          "คง DASH/Mediterranean เพิ่มผักผลไม้ ≥4–5 ส่วน/วัน",
+          "โซเดียม ≤1,500–2,000 มก./วัน; ลด trans fat และน้ำตาลเติม",
+          "ติดตามน้ำหนัก/รอบเอวทุก 1–3 เดือน"
+        ]: s>=50?[
+          "เพิ่มผักผลไม้ ≥2 ส่วน/วัน ใน 4 สัปดาห์ และเปลี่ยนเป็นธัญพืชไม่ขัดสี",
+          "ลดเครื่องดื่มหวาน ≤1 ครั้ง/สัปดาห์",
+          "ใช้น้ำมันไม่อิ่มตัวและลดเนื้อแดง/แปรรูป",
+          "พิจารณาปรึกษานักกำหนดอาหาร"
+        ]:[
+          "วางแผนมื้ออาหาร ตัดเครื่องดื่มหวาน/อาหาร ultra‑processed",
+          "เพิ่มถั่ว/ปลาแทนของทอด",
+          "เข้ารับคำปรึกษาโภชนาการแบบเข้มข้น"
+        ]
+      },
+      pa: {
+        title:"2) กิจกรรมทางกาย (Physical Activity)",
+        input:`
+          <label>นาที/สัปดาห์ของกิจกรรมระดับปานกลางถึงหนัก</label>
+          <input id="paMin" type="number" min="0" max="2000" placeholder="เช่น 150">
+          <div class="hint">ดีมาก: ≥150 นาที/สัปดาห์ หรือหนัก ≥75 นาที/สัปดาห์ + แรงต้าน ≥2 วัน/สัปดาห์</div>`,
+        advice:(s)=> s==null?[]: s>=80?[
+          "คง ≥150 นาที/สัปดาห์ + แรงต้าน 2 วัน/สัปดาห์",
+          "กระจายกิจกรรม 3–5 วัน ลดเวลานั่งนาน"
+        ]: s>=50?[
+          "เดินเร็ว 30 นาที/วัน 5 วัน/สัปดาห์ (แบ่งได้ช่วงละ 10 นาที)",
+          "เพิ่มกิจกรรมในชีวิตประจำวัน",
+          "เสริมแรงต้าน 2 วัน/สัปดาห์"
+        ]:[
+          "เริ่ม 5–10 นาที/วัน เพิ่มทีละ 5 นาที/สัปดาห์",
+          "มีอาการผิดปกติ/โรคร่วมรุนแรงให้ปรึกษาแพทย์ก่อน"
+        ]
+      },
+      nic: {
+        title:"3) การได้รับนิโคติน/บุหรี่ (Nicotine Exposure)",
+        input:`
+          <label>สถานะการสัมผัสนิโคติน</label>
+          <select id="nicStatus">
+            <option value="">— เลือก —</option>
+            <option value="none">ไม่สูบ/เลิก≥12 เดือน/ไม่รับควันมือสอง</option>
+            <option value="some">เป็นครั้งคราว/รับควันมือสอง/ใช้ e‑cigarette บ้าง</option>
+            <option value="daily">สูบประจำ/ใช้ vape ทุกวัน</option>
+          </select>`,
+        advice:(s)=> s==null?[]: s>=80?["คงภาวะปลอดนิโคตินและหลีกเลี่ยงควันบุหรี่มือสอง"]:
+          s>=50?["กำหนดวันเลิกภายใน 2–4 สัปดาห์ ใช้ NRT/วาเรนิคลีน/บูโพรพิออน", "สร้างพื้นที่ปลอดบุหรี่ที่บ้าน/ที่ทำงาน"]:
+          ["โปรแกรมเลิกบุหรี่เข้มข้น (ยา+ให้คำปรึกษา)", "หลีกเลี่ยงการใช้ e‑cigarette ทดแทน"]
+      },
+      sleep: {
+        title:"4) การนอนหลับ (Sleep Health)",
+        input:`
+          <label>ชั่วโมงการนอนเฉลี่ย/คืน</label>
+          <input id="sleepH" type="number" min="0" max="24" step="0.1" placeholder="เช่น 7.5">
+          <div class="hint">ผู้ใหญ่: 7–9 ชม.; วัยรุ่น: 8–10 ชม.; เด็ก: 9–11 ชม.</div>`,
+        advice:(s)=> s==null?[]: s>=80?["รักษาเวลาเข้านอน/ตื่นคงที่ จำกัดคาเฟอีนหลังบ่าย หลีกเลี่ยงแอลกอฮอล์ก่อนนอน"]:
+          s>=50?["ตั้งตารางนอน 7 คืน ปรับห้องนอนให้มืด/เย็น/เงียบ","หากกรนดัง/ง่วงมาก คัดกรอง OSA (STOP‑Bang)"]:
+          ["ทำ sleep hygiene เข้มข้น (งดหน้าจอ ≥60 นาที, เวลาตื่นคงที่)","พิจารณาคลินิกการนอนหลับ/ทำ sleep study"]
+      },
+      bmi: {
+        title:"5) ดัชนีมวลกาย (BMI)",
+        input:`
+          <div class="row">
+            <div><label>น้ำหนัก (กก.)</label><input id="wt" type="number" min="0" step="0.1" placeholder="เช่น 68.0"></div>
+            <div><label>ส่วนสูง (ซม.)</label><input id="ht" type="number" min="0" step="0.1" placeholder="เช่น 170"></div>
+          </div>
+          <div class="hint">ระบบจะคำนวณ BMI อัตโนมัติ</div>`,
+        advice:(s)=> s==null?[]: s>=80?["คงน้ำหนัก ติดตามรอบเอวทุก 3 เดือน"]:
+          s>=50?["ตั้งเป้าลด 5–10% ใน 6–12 เดือน (~500–750 kcal/วัน)","โภชนาการ + กิจกรรม + แรงต้าน","พิจารณาปรึกษานักกำหนดอาหาร"]:
+          ["โปรแกรมจัดการน้ำหนักแบบสหสาขา คัดกรอง HT/DM/OSA","พิจารณายา/เมแทบอลิกเซอเจอรี เมื่อเข้าเกณฑ์"]
+      },
+      lipid: {
+        title:"6) ไขมันในเลือด (คำนวณ non‑HDL‑C = Total‑C − HDL‑C)",
+        input:`
+          <div class="row">
+            <div><label>Total‑C (mg/dL)</label><input id="tc" type="number" min="0" step="1" placeholder="เช่น 190"></div>
+            <div><label>HDL‑C (mg/dL) <span class="hint" style="font-weight:400">(ถ้ามี)</span></label><input id="hdl" type="number" min="0" step="1" placeholder="เช่น 45"></div>
+          </div>
+          <div class="hint">non‑HDL‑C ที่คำนวณได้: <span id="calc-nonhdl" class="inline-badge">—</span></div>`,
+        noHDL: "— (ไม่มี HDL)",
+        advice:(s)=> s==null?[]: s>=80?["ติดตามไขมันทุก 6–12 เดือน รักษาอาหารแบบหัวใจและกิจกรรมทางกาย","หากมีความเสี่ยงสูง/โรคหัวใจ ให้ทำตามแนวทางเฉพาะโรค"]:
+          s>=50?["ลดไขมันอิ่มตัว/ทรานส์ เพิ่มไฟเบอร์ละลายน้ำ 10–25 กรัม/วัน","พิจารณายาลดไขมันตามความเสี่ยงรวม"]:
+          ["ปรับพฤติกรรมเข้มข้น + พิจารณา statin ± ezetimibe/PCSK9 ตามความเสี่ยง","ประเมินสาเหตุทุติยภูมิ (hypothyroid, nephrotic, ยา)"]
+      },
+      gluc: {
+        title:"7) น้ำตาลในเลือด (Glucose)",
+        input:`
+          <div class="row">
+            <div><label>HbA1c (%)</label><input id="a1c" type="number" min="3" max="20" step="0.1" placeholder="เช่น 5.6"></div>
+            <div><label>FPG (mg/dL)</label><input id="fpg" type="number" min="40" max="400" step="1" placeholder="เช่น 98"></div>
+          </div>`,
+        advice:(s)=> s==null?[]: s>=80?["คงน้ำหนักและกิจกรรม ตรวจ A1c/กลูโคส ปีละครั้ง"]:
+          s>=50?["ลดน้ำหนัก 5–7% + ออกกำลัง ≥150 นาที/สัปดาห์","ทบทวน A1c 3–6 เดือน; พิจารณา metformin หากเสี่ยงสูง"]:
+          ["ดูแลเบาหวานแบบองค์รวม ปรับยา/เป้าหมายเฉพาะบุคคล","เฝ้าระวังภาวะแทรกซ้อนและโรคร่วม"]
+      },
+      bp: {
+        title:"8) ความดันโลหิต (BP)",
+        input:`
+          <div class="row">
+            <div><label>SBP เฉลี่ย (mmHg)</label><input id="sbp" type="number" min="60" max="260" step="1" placeholder="เช่น 118"></div>
+            <div><label>DBP เฉลี่ย (mmHg)</label><input id="dbp" type="number" min="30" max="160" step="1" placeholder="เช่น 76"></div>
+          </div>
+          <label style="margin-top:8px">กำลังกินยาลดความดันโลหิตอยู่หรือไม่</label>
+          <select id="bpMed"><option value="">— เลือก —</option><option value="no">ไม่ใช้ยา</option><option value="yes">กำลังใช้ยา</option></select>`,
+        advice:(s)=> s==null?[]: s>=80?["คงโซเดียม ≤1,500–2,000 มก./วัน, DASH, ออกกำลัง","ติดตาม BP ที่บ้านเป็นระยะ"]:
+          s>=50?["เริ่ม HBPM และลดโซเดียม/น้ำหนัก","พิจารณาการรักษาตามความเสี่ยงร่วม"]:
+          ["ทานยาสม่ำเสมอ + HBPM ติดตามใกล้ชิด","ประเมินสาเหตุทุติยภูมิ/ปรับยา"]
+      }
+    }
+  },
+  en: {
+    title: "Cardiovascular Health (CVH) Score – Life’s Essential 8™",
+    subtitle: "Bilingual tool • Each metric 0–100; overall = average of all 8",
+    ageLabel: "Age group",
+    ageOptions: ["Adult (≥18 y)","Teen (14–17 y)","Child (2–13 y)"],
+    ageHint: "Age affects the sleep thresholds.",
+    sexLabel: "Sex (optional)",
+    sexOptions: ["— Not specified —","Female","Male","Other"],
+    introNote: "Fill all 8 sections. The app will calculate per‑metric scores and provide tailored advice automatically.",
+    overallTitle: "Overall CVH Score",
+    interpr: "Interpretation: 80–100 = Excellent; 50–79 = Fair; <50 = Poor/High risk",
+    notCalc: "Not calculated",
+    calc: "Calculate",
+    reset: "Reset",
+    print: "Print / Save PDF",
+    privacy: "All processing is local in your browser.",
+    footer: "Reference: AHA (2022) Life’s Essential 8™ • Educational use",
+    scoreLabel: "Score",
+    adviceHead: "Tailored advice",
+    overallAdviceHead: "Overall guidance",
+    bands: {excellent:"Excellent", fair:"Fair", poor:"Poor/High risk"},
+    overallAdviceText: (avg)=>{
+      if(avg>=80) return "Overall excellent. Maintain habits; reassess LE8 in 6–12 months; continue age/risk‑appropriate screening.";
+      if(avg>=50) return "Overall fair. Pick your 1–2 lowest domains, build a 12‑week action plan, and review every 4–8 weeks.";
+      return "Overall high risk. Recommend multidisciplinary, intensive program; combine lifestyle therapy with indicated treatments and close follow‑up.";
+    },
+    startWith: (m)=>`Good starting point: focus first on “${m}” (your lowest‑scoring domain).`,
+    metrics: {
+      diet: {
+        title:"1) Diet Quality",
+        input:`
+          <label>Overall diet pattern</label>
+          <select id="dietLevel">
+            <option value="">— Select —</option>
+            <option value="good">Consistently DASH/Mediterranean‑like</option>
+            <option value="mid">Some produce/whole grains; still frequent sweets/processed foods</option>
+            <option value="poor">Low produce; frequent sugary/fatty/ultra‑processed foods</option>
+          </select>
+          <div class="hint">For clinics, MEPA or Thai HEI can be substituted.</div>`,
+        advice:(s)=> s==null?[]: s>=80?["Maintain DASH/Mediterranean; ≥4–5 servings/day of fruits & vegetables.","Sodium ≤1,500–2,000 mg/day; avoid trans fat; reduce added sugars.","Track weight/waist every 1–3 months."]:
+          s>=50?["Add ≥2 servings/day of fruits/vegetables within 4 weeks; switch to whole grains.","Limit sugary drinks to ≤1/week.","Use unsaturated oils; limit red/processed meats.","Consider dietitian referral."]:
+          ["Plan weekly menus; remove sugary drinks and ultra‑processed foods.","Add legumes/fish; progressively replace deep‑fried items.","Enroll in intensive nutrition counseling."]
+      },
+      pa: {
+        title:"2) Physical Activity",
+        input:`
+          <label>Minutes/week of moderate‑to‑vigorous activity</label>
+          <input id="paMin" type="number" min="0" max="2000" placeholder="e.g., 150">
+          <div class="hint">Excellent: ≥150 min/wk (or vigorous ≥75) + resistance ≥2 days/wk.</div>`,
+        advice:(s)=> s==null?[]: s>=80?["Keep ≥150 min/wk + resistance 2 days/wk.","Distribute across 3–5 days; break up sitting."]:
+          s>=50?["Brisk walk 30 min/day, 5 days/wk (10‑min bouts allowed).","Build active habits.","Add light resistance 2 days/wk."]:
+          ["Start 5–10 min/day; add 5 min weekly.","If symptoms/comorbidities, consult before advancing."]
+      },
+      nic: {
+        title:"3) Nicotine Exposure",
+        input:`
+          <label>Status</label>
+          <select id="nicStatus">
+            <option value="">— Select —</option>
+            <option value="none">No tobacco/vaping; quit ≥12 months; no secondhand smoke</option>
+            <option value="some">Occasional use/regular secondhand exposure/some e‑cigarette use</option>
+            <option value="daily">Daily smoker or daily vape</option>
+          </select>`,
+        advice:(s)=> s==null?[]: s>=80?["Maintain nicotine‑free status; avoid secondhand smoke."]:
+          s>=50?["Set a quit date in 2–4 weeks; combine counseling + NRT/varenicline/bupropion.","Create smoke‑free environments."]:
+          ["Enroll in intensive cessation (meds + counseling).","Avoid substituting with e‑cigarettes."]
+      },
+      sleep: {
+        title:"4) Sleep Health",
+        input:`
+          <label>Average sleep hours/night</label>
+          <input id="sleepH" type="number" min="0" max="24" step="0.1" placeholder="e.g., 7.5">
+          <div class="hint">Adults: 7–9 h; Teens: 8–10 h; Children: 9–11 h.</div>`,
+        advice:(s)=> s==null?[]: s>=80?["Regular sleep/wake times; limit afternoon caffeine; avoid alcohol before bed."]:
+          s>=50?["Fix schedule for 7 nights; optimize bedroom (dark/cool/quiet).","If loud snoring/daytime sleepiness, screen for OSA."]:
+          ["Intensive sleep hygiene (fixed wake time, screen‑free ≥60 min).","Consider sleep clinic/study if OSA/insomnia suspected."]
+      },
+      bmi: {
+        title:"5) Body Mass Index (BMI)",
+        input:`
+          <div class="row">
+            <div><label>Weight (kg)</label><input id="wt" type="number" min="0" step="0.1" placeholder="e.g., 68.0"></div>
+            <div><label>Height (cm)</label><input id="ht" type="number" min="0" step="0.1" placeholder="e.g., 170"></div>
+          </div>
+          <div class="hint">BMI is calculated automatically.</div>`,
+        advice:(s)=> s==null?[]: s>=80?["Maintain weight; track waist every 3 months."]:
+          s>=50?["Target 5–10% loss in 6–12 months (~500–750 kcal/day deficit).","Nutrition + activity + resistance training.","Consider dietitian/coach."]:
+          ["Multidisciplinary program; screen for HTN/DM/OSA.","Consider anti‑obesity meds/metabolic surgery as indicated."]
+      },
+      lipid: {
+        title:"6) Blood Lipids (non‑HDL‑C = Total‑C − HDL‑C)",
+        input:`
+          <div class="row">
+            <div><label>Total‑C (mg/dL)</label><input id="tc" type="number" min="0" step="1" placeholder="e.g., 190"></div>
+            <div><label>HDL‑C (mg/dL) <span class="hint" style="font-weight:400">(if available)</span></label><input id="hdl" type="number" min="0" step="1" placeholder="e.g., 45"></div>
+          </div>
+          <div class="hint">Computed non‑HDL‑C: <span id="calc-nonhdl" class="inline-badge">—</span></div>`,
+        noHDL: "— (no HDL)",
+        advice:(s)=> s==null?[]: s>=80?["Recheck lipids every 6–12 months; heart‑healthy diet and regular activity.","If ASCVD/high risk, follow disease‑specific guidelines."]:
+          s>=50?["Reduce saturated/trans fats; increase soluble fiber 10–25 g/day.","Consider lipid‑lowering therapy per overall risk."]:
+          ["Intensive lifestyle + consider statin ± ezetimibe/PCSK9 per risk.","Assess secondary causes (hypothyroid, nephrotic, meds)."]
+      },
+      gluc: {
+        title:"7) Blood Glucose",
+        input:`
+          <div class="row">
+            <div><label>HbA1c (%)</label><input id="a1c" type="number" min="3" max="20" step="0.1" placeholder="e.g., 5.6"></div>
+            <div><label>FPG (mg/dL)</label><input id="fpg" type="number" min="40" max="400" step="1" placeholder="e.g., 98"></div>
+          </div>`,
+        advice:(s)=> s==null?[]: s>=80?["Maintain weight and activity; check A1c/glucose annually."]:
+          s>=50?["Lose 5–7% + ≥150 min/wk activity.","Repeat A1c in 3–6 months; consider metformin if high‑risk prediabetes."]:
+          ["Comprehensive diabetes care; individualized A1c goals.","Monitor complications; align therapy with ASCVD/CKD/HF."]
+      },
+      bp: {
+        title:"8) Blood Pressure",
+        input:`
+          <div class="row">
+            <div><label>Average SBP (mmHg)</label><input id="sbp" type="number" min="60" max="260" step="1" placeholder="e.g., 118"></div>
+            <div><label>Average DBP (mmHg)</label><input id="dbp" type="number" min="30" max="160" step="1" placeholder="e.g., 76"></div>
+          </div>
+          <label style="margin-top:8px">Currently on antihypertensive medication?</label>
+          <select id="bpMed"><option value="">— Select —</option><option value="no">No</option><option value="yes">Yes</option></select>`,
+        advice:(s)=> s==null?[]: s>=80?["Maintain: sodium ≤1,500–2,000 mg/day, DASH diet, regular exercise.","Home BP monitoring periodically."]:
+          s>=50?["Start HBPM; reduce sodium and weight.","Discuss treatment if overall risk is high."]:
+          ["Adhere to meds + HBPM; close follow‑up.","Assess secondary causes/med effects; optimize regimen."]
+      }
+    }
+  }
+};
+
+// --- Scoring functions (language-agnostic thresholds) ---
+const scoring = {
+  diet: ()=>{
+    const v = document.getElementById('dietLevel')?.value;
+    if(!v) return null; if(v==='good') return 95; if(v==='mid') return 70; return 40;
+  },
+  pa: ()=>{
+    const m = parseFloat(document.getElementById('paMin')?.value);
+    if(isNaN(m)) return null; if(m>=150) return 95; if(m>=60) return 75; if(m>0) return 50; return 30;
+  },
+  nic: ()=>{
+    const v = document.getElementById('nicStatus')?.value;
+    if(!v) return null; if(v==='none') return 100; if(v==='some') return 55; return 20;
+  },
+  sleep: ()=>{
+    const h = parseFloat(document.getElementById('sleepH')?.value);
+    if(isNaN(h)) return null;
+    const ag = document.getElementById('ageGroup')?.value;
+    let min=7,max=9; if(ag==='teen'){min=8;max=10;} if(ag==='child'){min=9;max=11;}
+    if(h>=min && h<=max) return 95;
+    if((ag==='adult'&&(h>=6&&h<=10))||(ag==='teen'&&(h>=7&&h<=11))||(ag==='child'&&(h>=8&&h<=12))) return 70;
+    return 40;
+  },
+  bmi: ()=>{
+    const w=parseFloat(document.getElementById('wt')?.value), h=parseFloat(document.getElementById('ht')?.value);
+    if(isNaN(w)||isNaN(h)||h<=0) return null; const bmi=w/Math.pow(h/100,2); window._bmi=bmi;
+    if(bmi>=18.5&&bmi<25) return 100; if(bmi>=25&&bmi<30) return 70; if(bmi<18.5) return 40; return 40;
+  },
+  lipid: ()=>{
+    const t=parseFloat(document.getElementById('tc')?.value), h=parseFloat(document.getElementById('hdl')?.value);
+    let nonhdl=null; if(!isNaN(t)&&!isNaN(h)) nonhdl=t-h;
+    const badge=document.getElementById('calc-nonhdl');
+    if(badge){
+      if(nonhdl!==null && isFinite(nonhdl)) badge.textContent=Math.round(nonhdl)+' mg/dL';
+      else if(!isNaN(t) && isNaN(h)) badge.textContent = i18n[lang].metrics.lipid.noHDL;
+      else badge.textContent='—';
+    }
+    if(nonhdl!==null && isFinite(nonhdl)){ if(nonhdl<130) return 95; if(nonhdl<160) return 70; return 40; }
+    if(!isNaN(t)){ if(t<200) return 85; if(t<240) return 65; return 40; }
+    return null;
+  },
+  gluc: ()=>{
+    const a=parseFloat(document.getElementById('a1c')?.value), f=parseFloat(document.getElementById('fpg')?.value);
+    if(!isNaN(a)){ if(a<5.7) return 95; if(a<6.5) return 70; return 40; }
+    if(!isNaN(f)){ if(f<100) return 90; if(f<126) return 70; return 40; }
+    return null;
+  },
+  bp: ()=>{
+    const s=parseFloat(document.getElementById('sbp')?.value), d=parseFloat(document.getElementById('dbp')?.value), med=document.getElementById('bpMed')?.value;
+    if(isNaN(s)||isNaN(d)||!med) return null; if(s<120&&d<80&&med==='no') return 100;
+    if((s>=120&&s<140)||(d>=80&&d<90)) return 70; if(s>=140||d>=90||med==='yes') return 45; return 60;
+  }
+};
+
+const orderKeys = ['diet','pa','nic','sleep','bmi','lipid','gluc','bp'];
+
+function render(){
+  // Header & global strings
+  document.getElementById('title').textContent = i18n[lang].title;
+  document.getElementById('subtitle').textContent = i18n[lang].subtitle;
+  document.getElementById('ageLabel').textContent = i18n[lang].ageLabel;
+  const ageSel = document.getElementById('ageGroup');
+  const ageOpts = i18n[lang].ageOptions;
+  ageSel.options[0].text = ageOpts[0];
+  ageSel.options[1].text = ageOpts[1];
+  ageSel.options[2].text = ageOpts[2];
+  document.getElementById('ageHint').textContent = i18n[lang].ageHint;
+
+  document.getElementById('sexLabel').textContent = i18n[lang].sexLabel;
+  const sexSel = document.getElementById('sex');
+  const sexOpts = i18n[lang].sexOptions;
+  sexSel.options[0].text = sexOpts[0];
+  sexSel.options[1].text = sexOpts[1];
+  sexSel.options[2].text = sexOpts[2];
+  sexSel.options[3].text = sexOpts[3];
+
+  document.getElementById('introNote').textContent = i18n[lang].introNote;
+  document.getElementById('overallTitle').textContent = i18n[lang].overallTitle;
+  document.getElementById('interpr').innerHTML = i18n[lang].interpr.replace(/</g,'&lt;');
+  document.getElementById('riskBand').textContent = i18n[lang].notCalc;
+  document.getElementById('btnCalc').textContent = i18n[lang].calc;
+  document.getElementById('btnReset').textContent = i18n[lang].reset;
+  document.getElementById('btnPrint').textContent = i18n[lang].print;
+  document.getElementById('privacy').textContent = i18n[lang].privacy;
+  document.getElementById('footRef').textContent = i18n[lang].footer;
+  document.getElementById('langBtn').textContent = (lang==='th' ? 'EN' : 'TH');
+
+  // Metrics
+  const root = document.getElementById('metrics');
+  root.innerHTML = '';
+  orderKeys.forEach(key=>{
+    const M = i18n[lang].metrics[key];
+    const card = document.createElement('div'); card.className='card';
+    card.innerHTML = `
+      <div class="metric-head">
+        <div class="metric-title">${M.title}</div>
+        <div class="score-chip" id="${key}-chip">${i18n[lang].scoreLabel}: —</div>
+      </div>
+      <div>${M.input}</div>
+      <div class="hint kpi" style="margin-top:10px">
+        <div class="bar"><span id="${key}-bar"></span></div>
+        <div id="${key}-num">0</div>
+      </div>
+      <div id="advice-${key}" class="advice" style="display:none">
+        <h4>${i18n[lang].adviceHead}</h4>
+        <ul id="advice-list-${key}"></ul>
+      </div>`;
+    root.appendChild(card);
+  });
+}
+
+function band(score){
+  if(score===null||isNaN(score)) return [i18n[lang].notCalc,''];
+  if(score>=80) return [i18n[lang].bands.excellent,'ok'];
+  if(score>=50) return [i18n[lang].bands.fair,'mid'];
+  return [i18n[lang].bands.poor,'low'];
+}
+
+function calculate(){
+  let total=0,count=0,lowest={key:null,score:101,title:""};
+  orderKeys.forEach(key=>{
+    const s=scoring[key]();
+    const bar=document.getElementById(key+'-bar');
+    const chip=document.getElementById(key+'-chip');
+    const num=document.getElementById(key+'-num');
+    const advBox=document.getElementById('advice-'+key);
+    const advList=document.getElementById('advice-list-'+key);
+    const metricTitle = advBox.parentElement.querySelector('.metric-title').textContent;
+
+    if(s===null){
+      chip.textContent = i18n[lang].scoreLabel + ': —';
+      bar.style.width='0%'; num.textContent='—'; advBox.style.display='none'; advList.innerHTML='';
+      return;
+    }
+    total+=s; count+=1;
+    if(s<lowest.score){ lowest={key,score:s,title:metricTitle}; }
+
+    chip.textContent = i18n[lang].scoreLabel + ': ' + Math.round(s);
+    bar.style.width=(Math.max(0,Math.min(100,s)))+'%';
+    num.textContent=Math.round(s);
+
+    const items = i18n[lang].metrics[key].advice(s);
+    advList.innerHTML='';
+    items.forEach(t=>{ const li=document.createElement('li'); li.textContent=t; advList.appendChild(li); });
+    advBox.style.display = items.length? 'block':'none';
+  });
+
+  const avg=count? total/count : NaN;
+  const totalEl=document.getElementById('totalScore');
+  const rb=document.getElementById('riskBand');
+  const oa=document.getElementById('overallAdvice');
+
+  if(isNaN(avg)){
+    totalEl.textContent='—'; rb.textContent=i18n[lang].notCalc; rb.className='pill'; oa.style.display='none'; oa.innerHTML='';
+  }else{
+    const t=Math.round(avg); totalEl.textContent=t+' / 100';
+    const [label, cls] = band(t); rb.textContent=label; rb.className='pill '+cls;
+    const txt = i18n[lang].overallAdviceText(t);
+    if(txt){
+      oa.style.display='block';
+      const start = lowest.key? `<li>${i18n[lang].startWith(lowest.title)}</li>` : '';
+      oa.innerHTML = `<h4>${i18n[lang].overallAdviceHead}</h4><ul><li>${txt}</li>${start}</ul>`;
+    } else { oa.style.display='none'; oa.innerHTML=''; }
+  }
+}
+
+function resetForm(){
+  document.querySelectorAll('input, select').forEach(el=>{ if(el.id!=='ageGroup' && el.id!=='sex') el.value=''; });
+  const badge=document.getElementById('calc-nonhdl'); if(badge) badge.textContent='—';
+  calculate();
+}
+
+// Inputs auto-calc
+document.addEventListener('input', e=>{ if(['INPUT','SELECT'].includes(e.target.tagName)) calculate(); });
+
+// Language switch
+document.getElementById('langBtn').addEventListener('click', ()=>{
+  lang = (lang==='th') ? 'en' : 'th';
+  render();
+  calculate();
+});
+
+// Initial render
+render();
+</script>
+</body>
+</html>
